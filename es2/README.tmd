@@ -1,0 +1,134 @@
+# unzipJ.py
+
+**Autore:** Jonathan Manelli  
+**Scopo:** Esercizio didattico di cybersecurity
+
+---
+
+## ⚠️ Disclaimer
+
+Questo strumento è stato sviluppato esclusivamente a scopo didattico nell'ambito di un esercizio di cybersecurity.  
+L'autore **Jonathan Manelli** non si assume alcuna responsabilità per un uso improprio, illegale o dannoso di questo software.  
+L'utilizzo è consentito **esclusivamente su file ZIP di propria proprietà** o per cui si dispone di esplicita autorizzazione.  
+L'uso non autorizzato su file altrui può costituire reato ai sensi delle normative vigenti in materia di crimini informatici.
+
+---
+
+## 📋 Descrizione
+
+Questo progetto è composto da due strumenti:
+
+- **`unzipJ.py`** — script Python per il recupero di password su file ZIP protetti
+- **`zippatore.bat`** — script batch per creare file ZIP cifrati con scelta del formato
+
+`unzipJ.py` dimostra due tecniche di attacco comuni in ambito cybersecurity:
+
+- **Attacco a dizionario**: prova una lista di password comuni da un file wordlist
+- **Attacco brute-force**: prova tutte le combinazioni possibili di caratteri fino a una lunghezza massima
+
+Lo script rileva automaticamente il formato di cifratura del file ZIP:
+
+- **ZipCrypto** — vecchio formato legacy
+- **AES-256** — nuovo formato moderno (7-Zip, WinZip)
+- **Nessuna cifratura** — estrazione diretta senza password
+
+---
+
+## 🛠️ Requisiti
+
+- Python 3.10 o superiore
+- Libreria `pyzipper`
+- WinRAR installato in `C:\Program Files\WinRAR\` (solo per `zippatore.bat`)
+
+Installazione dipendenze Python:
+```bash
+pip install pyzipper
+```
+
+---
+
+## 🚀 Utilizzo — unzipJ.py
+```bash
+python .\unzipJ.py <file.zip> [wordlist.txt] [cartella_output]
+```
+
+| Argomento | Obbligatorio | Default | Descrizione |
+|---|---|---|---|
+| `file.zip` | ✅ Sì | — | Percorso del file ZIP da analizzare |
+| `wordlist.txt` | ❌ No | `password.txt` | File con lista di password da provare |
+| `cartella_output` | ❌ No | `estratti` | Cartella dove estrarre i file |
+
+### Esempi
+
+Attacco con wordlist predefinita:
+```bash
+python unzipJ.py zip.zip password.txt
+```
+
+Attacco con wordlist e cartella di output personalizzata:
+```bash
+python unzipJ.py zip.zip mia_wordlist.txt banana
+```
+
+---
+
+## 🔄 Flusso di esecuzione — unzipJ.py
+```
+1. Analisi del formato ZIP (ZipCrypto / AES-256 / nessuna cifratura)
+        ↓
+2. Attacco a dizionario con la wordlist fornita
+        ↓ (se fallisce)
+3. Richiesta conferma per attacco brute-force
+        ↓ (se confermato)
+4. Attacco brute-force fino alla lunghezza massima scelta
+        ↓ (se trovata)
+5. Estrazione definitiva nella cartella di output
+```
+
+---
+
+## 🗜️ Utilizzo — zippatore.bat
+
+`zippatore.bat` permette di creare file ZIP cifrati tramite WinRAR, con la possibilità di scegliere il formato di cifratura. Utile per creare file di test per `unzipJ.py`.
+
+Avvio: doppio clic su `zippatore.bat` oppure da terminale:
+```bash
+.\zippatore.bat
+```
+
+Lo script chiede interattivamente:
+
+1. Il percorso del file o cartella da zippare
+2. Il nome del file ZIP da creare
+3. La password (opzionale)
+4. Il formato di cifratura:
+   - `[1] AES-256` — nuovo formato, consigliato
+   - `[2] ZipCrypto` — vecchio formato legacy
+
+Il file ZIP viene creato nella stessa cartella del `.bat`.
+
+> **Nota:** senza password il formato di cifratura non ha effetto — il file verrà creato senza cifratura.
+
+---
+
+## 📁 Struttura del progetto
+```
+es2/
+├── unzipJ.py        # Script principale per il recupero password
+├── zippatore.bat    # Script per creare ZIP cifrati
+├── password.txt     # Wordlist di esempio
+├── zip.zip          # File ZIP AES-256 di test
+├── zip2.zip         # File ZIP ZipCrypto di test
+└── estratti/        # Cartella di output (generata automaticamente)
+```
+
+---
+
+## 📚 Concetti dimostrati
+
+- Differenza tra cifratura **ZipCrypto** (legacy, vulnerabile) e **AES-256** (moderno, sicuro)
+- Come rilevare il formato di cifratura leggendo i metadati grezzi dell'header ZIP
+- Funzionamento e limiti dell'**attacco a dizionario**
+- Funzionamento e complessità esponenziale dell'**attacco brute-force**
+- Gestione dei **falsi positivi** con ZipCrypto tramite la libreria `pyzipper`
+- Uso delle librerie Python `zipfile` e `pyzipper`
